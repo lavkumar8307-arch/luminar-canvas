@@ -88,11 +88,11 @@ export function createEmptyManifest(
     id: baseLayerId,
     pageId,
     name: "Paper",
+    zIndex: 0,
     visible: true,
     locked: true,
     isProtectedBase: true,
     opacity: 1,
-    blendMode: "normal",
     objectOrder: [],
   };
 
@@ -100,11 +100,11 @@ export function createEmptyManifest(
     id: drawLayerId,
     pageId,
     name: "Layer 1",
+    zIndex: 1,
     visible: true,
     locked: false,
     isProtectedBase: false,
     opacity: 1,
-    blendMode: "normal",
     objectOrder: [],
   };
 
@@ -113,16 +113,18 @@ export function createEmptyManifest(
     index: 0,
     widthPt,
     heightPt,
+    orientation: widthPt > heightPt ? "landscape" : "portrait",
     backgroundColor: "#ffffff",
     layerOrder: [baseLayerId, drawLayerId],
   };
 
+  const now = new Date().toISOString();
   return {
     schemaVersion: "1.0.0",
-    docId: makeId(),
+    id: makeId(),
     title,
-    createdAtUtc: new Date().toISOString(),
-    modifiedAtUtc: new Date().toISOString(),
+    createdAt: now,
+    updatedAt: now,
     pageOrder: [pageId],
     pages: { [pageId]: page },
     layers: {
@@ -130,7 +132,7 @@ export function createEmptyManifest(
       [drawLayerId]: drawLayer,
     },
     objects: {},
-    assets: {},
+    assetHashes: {},
   };
 }
 
@@ -163,11 +165,11 @@ export async function importPdfBytesIntoManifest(
       id: baseLayerId,
       pageId,
       name: "PDF Base",
+      zIndex: 0,
       visible: true,
       locked: true,
       isProtectedBase: true,
       opacity: 1,
-      blendMode: "normal",
       objectOrder: [],
     };
 
@@ -175,19 +177,22 @@ export async function importPdfBytesIntoManifest(
       id: drawLayerId,
       pageId,
       name: "Annotations",
+      zIndex: 1,
       visible: true,
       locked: false,
       isProtectedBase: false,
       opacity: 1,
-      blendMode: "normal",
       objectOrder: [],
     };
 
+    const widthPt = vp.width || 595.28;
+    const heightPt = vp.height || 841.89;
     baseManifest.pages[pageId] = {
       id: pageId,
       index: 0,
-      widthPt: vp.width || 595.28,
-      heightPt: vp.height || 841.89,
+      widthPt,
+      heightPt,
+      orientation: widthPt > heightPt ? "landscape" : "portrait",
       backgroundColor: "#ffffff",
       basePdfAssetHash: assetHash,
       basePdfPageIndex: i,
@@ -197,11 +202,11 @@ export async function importPdfBytesIntoManifest(
     newPageIds.push(pageId);
   }
 
-  baseManifest.assets[assetHash] = {
+  baseManifest.assetHashes[assetHash] = {
     hash: assetHash,
+    originalName: filename,
     mimeType: "application/pdf",
     byteLength: bytes.byteLength,
-    originalFilename: filename,
   };
 
   // If the document only had a single blank page with no objects, replace it
@@ -231,7 +236,7 @@ export async function importPdfBytesIntoManifest(
     const p = baseManifest.pages[pid];
     if (p) p.index = idx;
   });
-  baseManifest.modifiedAtUtc = new Date().toISOString();
+  baseManifest.updatedAt = new Date().toISOString();
 
   return {
     manifest: baseManifest,
