@@ -1,6 +1,13 @@
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
+import {
+  createEmptyManifest,
+  downloadBrowserFile,
+  importPdfBytesIntoManifest,
+  isTauri,
+  pickBrowserFile,
+} from "../utils/browserPlatform";
 
 // ============================================================================
 // CANONICAL SCENE GRAPH & IPC TYPES (Synced 1:1 with SRS/ARCHITECTURE.md)
@@ -255,12 +262,16 @@ export interface LuminarStore {
   settingsModalOpen: boolean;
   uiFontScale: number; // percentage: 85 to 150 (default 100)
   toastMessage: string | null;
+  exportPdfHandler: (() => Promise<void>) | null;
 
   // Document Lifecycle Actions
   createDocument: (title?: string, widthPt?: number, heightPt?: number) => Promise<void>;
   openDocument: (path: string) => Promise<void>;
+  loadDocumentManifest: (manifest: DocumentManifest, filePath?: string | null) => void;
   saveDocument: (path?: string) => Promise<void>;
   importPdf: (insertAtPage?: number) => Promise<void>;
+  importPdfFile: (file: File, insertAtPage?: number) => Promise<void>;
+  setExportPdfHandler: (handler: (() => Promise<void>) | null) => void;
   applyPatch: (patch: CommandPatch) => Promise<void>;
   undo: () => Promise<void>;
   redo: () => Promise<void>;
@@ -279,6 +290,9 @@ export interface LuminarStore {
   closeLatexStudio: () => void;
   notify: (msg: string | null) => void;
 }
+
+const browserUndoStack: DocumentManifest[] = [];
+const browserRedoStack: DocumentManifest[] = [];
 
 export const useLuminarStore = create<LuminarStore>((set, get) => ({
   manifest: null,
@@ -300,13 +314,11 @@ export const useLuminarStore = create<LuminarStore>((set, get) => ({
   settingsModalOpen: false,
   uiFontScale: initialFontScale,
   toastMessage: null,
+  exportPdfHandler: null,
 
-  createDocument: async (title = "Untitled Luminar", widthPt = 595.28, heightPt = 841.89) => {
-    const manifest = await invoke<DocumentManifest>("doc_new", {
-      title,
-      widthPt,
-      heightPt,
-    });
+  setExportPdfHandler: (handler) => set({ exportPdfHandler: handler }),
+
+  loadDocumentManifest: (manifest, filePath = null) => {
     const firstPageId = manifest.pageOrder[0] ?? null;
     const firstPage = firstPageId ? manifest.pages[firstPageId] : null;
     const editableLayerId =
@@ -314,9 +326,12 @@ export const useLuminarStore = create<LuminarStore>((set, get) => ({
       firstPage?.layerOrder[0] ??
       null;
 
+    browserUndoStack.length = 0;
+    browserRedoStack.length = 0;
+
     set({
       manifest,
-      filePath: null,
+      filePath,
       dirty: false,
       revision: 0,
       canUndo: false,
@@ -327,33 +342,86 @@ export const useLuminarStore = create<LuminarStore>((set, get) => ({
     });
   },
 
+  createDocument: async (title = "Untitled Luminar", widthPt = 595.28, heightPt = 841.89) => {
+    if (!isTauri()) {
+      get().loadDocumentManifest(createEmptyManifest(title, widthPt, heightPt), null);
+      return;
+    }
+
+    const manifest = await invoke<DocumentManifest>("doc_new", {
+      title,
+      widthPt,
+      heightPt,
+    });
+    get().loadDocumentManifest(manifest, null);
+  },
+
   openDocument: async (path: string) => {
     const manifest = await invoke<DocumentManifest>("doc_open", { path });
-    const firstPageId = manifest.pageOrder[0] ?? null;
-    const firstPage = firstPageId ? manifest.pages[firstPageId] : null;
-    const editableLayerId =
-      firstPage?.layerOrder.find((lid) => !manifest.layers[lid]?.isProtectedBase) ??
-      firstPage?.layerOrder[0] ??
-      null;
-
-    set({
-      manifest,
-      filePath: path,
-      dirty: false,
-      activePageId: firstPageId,
-      activeLayerId: editableLayerId,
-      selectedObjectIds: [],
-    });
+    get().loadDocumentManifest(manifest, path);
   },
 
   saveDocument: async (path?: string) => {
+    if (!isTauri()) {
+      const manifest = get().manifest;
+      if (!manifest) return;
+      const safeTitle = (manifest.title || "Untitled")
+        .replace(/[^a-zA-Z0-9._-]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      const filename = `${safeTitle || "Untitled"}.luminar`;
+      const jsonBytes = new TextEncoder().encode(JSON.stringify(manifest, null, 2));
+      downloadBrowserFile(jsonBytes, filename, "application/json");
+      set({ filePath: filename, dirty: false });
+      return;
+    }
+
     const target = path ?? get().filePath;
     if (!target) return;
     await invoke<void>("doc_save", { path: target });
     set({ filePath: target, dirty: false });
   },
 
+  importPdfFile: async (file: File, insertAtPage?: number) => {
+    try {
+      get().notify("Importing PDF...");
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const { manifest, firstImportedPageId } = await importPdfBytesIntoManifest(
+        get().manifest,
+        bytes,
+        file.name,
+        insertAtPage,
+      );
+
+      const targetPageId = firstImportedPageId ?? manifest.pageOrder[0] ?? null;
+      const targetPage = targetPageId ? manifest.pages[targetPageId] : null;
+      const editableLayerId =
+        targetPage?.layerOrder.find((lid) => !manifest.layers[lid]?.isProtectedBase) ??
+        targetPage?.layerOrder[0] ??
+        null;
+
+      set({
+        manifest,
+        dirty: true,
+        activePageId: targetPageId,
+        activeLayerId: editableLayerId,
+        selectedObjectIds: [],
+      });
+      get().notify("PDF imported successfully");
+      setTimeout(() => get().notify(null), 2500);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      get().notify(`PDF Import failed: ${message}`);
+    }
+  },
+
   importPdf: async (insertAtPage?: number) => {
+    if (!isTauri()) {
+      const file = await pickBrowserFile(".pdf,application/pdf");
+      if (!file) return;
+      await get().importPdfFile(file, insertAtPage);
+      return;
+    }
+
     try {
       const selected = await open({
         title: "Import PDF Document",
@@ -439,6 +507,20 @@ export const useLuminarStore = create<LuminarStore>((set, get) => ({
       }
     }
 
+    if (!isTauri()) {
+      browserUndoStack.push(current);
+      if (browserUndoStack.length > 50) browserUndoStack.shift();
+      browserRedoStack.length = 0;
+      set({
+        manifest: nextManifest,
+        dirty: true,
+        revision: get().revision + 1,
+        canUndo: browserUndoStack.length > 0,
+        canRedo: false,
+      });
+      return;
+    }
+
     set({ manifest: nextManifest, dirty: true });
 
     const ack = await invoke<PatchAck>("doc_apply_patch", { patch });
@@ -450,6 +532,22 @@ export const useLuminarStore = create<LuminarStore>((set, get) => ({
   },
 
   undo: async () => {
+    if (!isTauri()) {
+      const prev = browserUndoStack.pop();
+      if (!prev) return;
+      const cur = get().manifest;
+      if (cur) browserRedoStack.push(cur);
+      set({
+        manifest: prev,
+        revision: get().revision + 1,
+        canUndo: browserUndoStack.length > 0,
+        canRedo: browserRedoStack.length > 0,
+        dirty: true,
+        selectedObjectIds: [],
+      });
+      return;
+    }
+
     const ack = await invoke<PatchAck>("doc_undo");
     set({
       revision: ack.revision,
@@ -461,6 +559,22 @@ export const useLuminarStore = create<LuminarStore>((set, get) => ({
   },
 
   redo: async () => {
+    if (!isTauri()) {
+      const next = browserRedoStack.pop();
+      if (!next) return;
+      const cur = get().manifest;
+      if (cur) browserUndoStack.push(cur);
+      set({
+        manifest: next,
+        revision: get().revision + 1,
+        canUndo: browserUndoStack.length > 0,
+        canRedo: browserRedoStack.length > 0,
+        dirty: true,
+        selectedObjectIds: [],
+      });
+      return;
+    }
+
     const ack = await invoke<PatchAck>("doc_redo");
     set({
       revision: ack.revision,

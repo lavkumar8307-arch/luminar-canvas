@@ -35,7 +35,9 @@ export default function App() {
     if (!el) return;
     const engine = new ViewportEngine(el, { wheelMode: "pan" });
     engineRef.current = engine;
+    useLuminarStore.getState().setExportPdfHandler(() => engine.exportDocumentAsPdf());
     return () => {
+      useLuminarStore.getState().setExportPdfHandler(null);
       engine.dispose();
       engineRef.current = null;
     };

@@ -13,6 +13,7 @@ import RBush from "rbush";
 import { invoke } from "@tauri-apps/api/core";
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import pdfjsWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+import { getBrowserPdf, isTauri } from "../utils/browserPlatform";
 import {
   useLuminarStore,
   type AnnotationNodePayload,
@@ -864,6 +865,12 @@ export class ViewportEngine {
     if (cached) return cached;
 
     try {
+      if (!isTauri()) {
+        const localBytes = getBrowserPdf(assetHash);
+        if (!localBytes) return null;
+        return await this.renderPdfJsPageBitmap(assetHash, localBytes, pageIndex, scale);
+      }
+
       const res = await invoke<number[] | ArrayBuffer | Uint8Array>("pdf_render_page", {
         assetHash,
         pageIndex,
@@ -3097,34 +3104,41 @@ export class ViewportEngine {
     this.pdfPending.add(key);
     this.pdfInflight++;
 
-    invoke<number[] | ArrayBuffer | Uint8Array>("pdf_render_page", {
-      assetHash,
-      pageIndex,
-      scale,
-    })
-      .then(async (res) => {
-        let bytes: Uint8Array;
-        if (res instanceof Uint8Array) {
-          bytes = new Uint8Array(
-            res.buffer.slice(res.byteOffset, res.byteOffset + res.byteLength) as ArrayBuffer,
-          );
-        } else if (res instanceof ArrayBuffer) {
-          bytes = new Uint8Array(res);
-        } else {
-          bytes = Uint8Array.from(res as ArrayLike<number>);
+    const loadBytesOrBitmap = async (): Promise<ImageBitmap> => {
+      if (!isTauri()) {
+        const localBytes = getBrowserPdf(assetHash);
+        if (!localBytes) {
+          throw new Error(`Missing browser PDF bytes for asset ${assetHash}`);
         }
+        return await this.renderPdfJsPageBitmap(assetHash, localBytes, pageIndex, scale);
+      }
 
-        let bmp: ImageBitmap;
-        if (isRawPdfBytes(bytes)) {
-          // Render all text, embedded pictures, and vectors via Mozilla PDF.js
-          bmp = await this.renderPdfJsPageBitmap(assetHash, bytes, pageIndex, scale);
-        } else {
-          // Render PNG returned by native PDFium
-          bmp = await createImageBitmap(
-            new Blob([bytes.buffer as ArrayBuffer], { type: "image/png" }),
-          );
-        }
+      const res = await invoke<number[] | ArrayBuffer | Uint8Array>("pdf_render_page", {
+        assetHash,
+        pageIndex,
+        scale,
+      });
+      let bytes: Uint8Array;
+      if (res instanceof Uint8Array) {
+        bytes = new Uint8Array(
+          res.buffer.slice(res.byteOffset, res.byteOffset + res.byteLength) as ArrayBuffer,
+        );
+      } else if (res instanceof ArrayBuffer) {
+        bytes = new Uint8Array(res);
+      } else {
+        bytes = Uint8Array.from(res as ArrayLike<number>);
+      }
 
+      if (isRawPdfBytes(bytes)) {
+        return await this.renderPdfJsPageBitmap(assetHash, bytes, pageIndex, scale);
+      }
+      return await createImageBitmap(
+        new Blob([bytes.buffer as ArrayBuffer], { type: "image/png" }),
+      );
+    };
+
+    loadBytesOrBitmap()
+      .then((bmp) => {
         if (this.disposed) {
           bmp.close();
           return;

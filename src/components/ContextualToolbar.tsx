@@ -7,6 +7,7 @@ import {
 } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
+import { isTauri, pickBrowserFile } from "../utils/browserPlatform";
 import {
   Activity,
   ArrowDownToLine,
@@ -742,6 +743,23 @@ export default function ContextualToolbar() {
 
   const handleOpenDocument = useCallback(async () => {
     try {
+      if (!isTauri()) {
+        const file = await pickBrowserFile(".luminar,.json,.pdf,application/pdf");
+        if (!file) return;
+
+        if (file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf") {
+          await store.importPdfFile(file);
+          return;
+        }
+
+        const text = await file.text();
+        const parsed = JSON.parse(text) as DocumentManifest;
+        store.loadDocumentManifest(parsed, file.name);
+        store.notify("Document opened successfully");
+        setTimeout(() => store.notify(null), 2000);
+        return;
+      }
+
       const path = await open({
         title: "Open Luminar Project or Import PDF",
         multiple: false,
@@ -815,6 +833,13 @@ export default function ContextualToolbar() {
 
   const handleSaveDocument = useCallback(async () => {
     try {
+      if (!isTauri()) {
+        await store.saveDocument();
+        store.notify("Document saved");
+        setTimeout(() => store.notify(null), 2000);
+        return;
+      }
+
       if (filePath) {
         await store.saveDocument();
       } else {
@@ -844,6 +869,17 @@ export default function ContextualToolbar() {
     if (!manifest || isExporting) return;
 
     try {
+      if (!isTauri()) {
+        setIsExporting(true);
+        const exportHandler = useLuminarStore.getState().exportPdfHandler;
+        if (!exportHandler) {
+          throw new Error("Viewport renderer is not ready");
+        }
+        await exportHandler();
+        setTimeout(() => store.notify(null), 2500);
+        return;
+      }
+
       const outputPath = await save({
         defaultPath: `${manifest.title || "Untitled"}.pdf`,
         filters: [
