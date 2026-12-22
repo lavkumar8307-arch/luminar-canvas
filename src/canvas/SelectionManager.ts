@@ -860,7 +860,7 @@ export class SelectionManager {
     if (rect.maxX - rect.minX < minSize && rect.maxY - rect.minY < minSize) return; // plain click
 
     const hits: UUID[] = [];
-    for (const obj of viewport.queryVisibleObjects(manifest, activePageId)) {
+    for (const obj of viewport.queryVisibleObjects(manifest)) {
       const layer = manifest.layers[obj.layerId];
       if (!layer || layer.locked || layer.isProtectedBase) continue;
       const b = viewport.getObjectBounds(obj, manifest);
