@@ -1,6 +1,8 @@
 # Luminar Canvas
 
-**A high-performance, local-first creative, academic, and technical desktop workspace built with Tauri v2, Rust, and a 120 FPS HTML5/TypeScript canvas.**
+**A high-performance, local-first creative, academic, and technical workspace built with Tauri v2, Rust, and a 120 FPS HTML5/TypeScript canvas — available as a native desktop app and on the web.**
+
+- **Live Web Demo:** https://luminar-canvas.vercel.app
 
 ---
 
@@ -12,7 +14,7 @@
 * **Code & Jupyter Notebook Integration (`FR-CODE-*`):** Imports `.ipynb` notebooks and source files into syntax-highlighted (`Shiki`), movable canvas cells with preserved outputs and smart connectors.
 * **Realistic Ink & Smart Connectors (`FR-INK-*`, `FR-CON-*`):** W3C Pointer Events (`pointerrawupdate`) with pressure/tilt dynamics, One-Euro stroke stabilization, and dynamic Bezier/orthogonal object connectors.
 * **Atomic `.luminar` Archive & Crash Recovery (`FR-STO-*`):** Single-file atomic ZIP/JSON persistence with SHA-256 asset deduplication and `wal.bin` write-ahead journaling.
-* **Four-Ring Fault-Isolated Architecture (`SRS/ARCHITECTURE.md`):** Strict separation between Ring 1 (`core`), Ring 2 (`canvas` + `components`), Ring 3 (`engines`), and Ring 4 (`ai_sandbox` with panic/timeout watchdog).
+* **Desktop & Browser Ready:** Runs natively via Tauri v2/Rust (`PDFium` + `lopdf`) and in any modern browser via `pdfjs-dist` and client-side PDF export (`src/utils/browserPlatform.ts`).
 
 ---
 
@@ -69,6 +71,12 @@ Luminar Canvas/
 ```bash
 # Install frontend dependencies
 npm install
+
+# Run web app in development mode (Vite)
+npm run dev
+
+# Build web app for production (dist/)
+npm run build
 
 # Run full desktop app in development mode (Vite + Rust Tauri v2)
 npm run tauri:dev
