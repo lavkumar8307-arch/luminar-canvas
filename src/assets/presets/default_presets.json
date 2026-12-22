@@ -1,0 +1,139 @@
+{
+  "brushes": [
+    {
+      "presetId": "fountain-obsidian",
+      "styleMode": "cursive",
+      "color": "#252932",
+      "baseWidthPt": 1.35,
+      "opacity": 0.96,
+      "realisticInk": true,
+      "stabilization": 0.32
+    },
+    {
+      "presetId": "monoline-technical",
+      "styleMode": "monoline",
+      "color": "#263B55",
+      "baseWidthPt": 0.85,
+      "opacity": 1.0,
+      "realisticInk": false,
+      "stabilization": 0.68
+    },
+    {
+      "presetId": "cursive-cobalt",
+      "styleMode": "cursive",
+      "color": "#315BCB",
+      "baseWidthPt": 1.25,
+      "opacity": 0.92,
+      "realisticInk": true,
+      "stabilization": 0.28
+    },
+    {
+      "presetId": "pencil-graphite",
+      "styleMode": "monoline",
+      "color": "#666A73",
+      "baseWidthPt": 1.65,
+      "opacity": 0.72,
+      "realisticInk": true,
+      "stabilization": 0.42
+    },
+    {
+      "presetId": "highlighter-amber",
+      "styleMode": "monoline",
+      "color": "#F5B942",
+      "baseWidthPt": 12.0,
+      "opacity": 0.34,
+      "realisticInk": false,
+      "stabilization": 0.12
+    },
+    {
+      "presetId": "highlighter-mint",
+      "styleMode": "monoline",
+      "color": "#65D6B2",
+      "baseWidthPt": 11.0,
+      "opacity": 0.32,
+      "realisticInk": false,
+      "stabilization": 0.12
+    }
+  ],
+  "latexPresets": [
+    {
+      "name": "Clean Academic",
+      "foregroundColor": "#252932",
+      "backgroundColor": "#FFFFFF",
+      "paddingPt": 8.0,
+      "frameEnabled": false,
+      "frameColor": "#D1D5DB",
+      "frameThicknessPt": 0.0,
+      "frameCornerRadiusPt": 0.0
+    },
+    {
+      "name": "Framed Theorem Box",
+      "foregroundColor": "#263B55",
+      "backgroundColor": "#F5F7FC",
+      "paddingPt": 14.0,
+      "frameEnabled": true,
+      "frameColor": "#647DBB",
+      "frameThicknessPt": 1.0,
+      "frameCornerRadiusPt": 6.0
+    },
+    {
+      "name": "Dark Chalkboard",
+      "foregroundColor": "#F1F0E8",
+      "backgroundColor": "#202630",
+      "paddingPt": 14.0,
+      "frameEnabled": false,
+      "frameColor": "#64748B",
+      "frameThicknessPt": 1.0,
+      "frameCornerRadiusPt": 5.0
+    },
+    {
+      "name": "Blueprint Callout",
+      "foregroundColor": "#C8E4FF",
+      "backgroundColor": "#142B45",
+      "paddingPt": 12.0,
+      "frameEnabled": true,
+      "frameColor": "#3989CB",
+      "frameThicknessPt": 1.2,
+      "frameCornerRadiusPt": 4.0
+    }
+  ],
+  "calloutTemplates": [
+    {
+      "id": "definition-card",
+      "name": "Definition Card",
+      "description": "A clean academic definition card with a subtle accent header.",
+      "defaultBackgroundColor": "#EEF2FF",
+      "defaultForegroundColor": "#263B55",
+      "defaultBorderColor": "#A5B4FC",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"150\" viewBox=\"0 0 320 150\"><rect x=\"1\" y=\"1\" width=\"318\" height=\"148\" rx=\"10\" fill=\"#EEF2FF\" stroke=\"#A5B4FC\" stroke-width=\"1.5\"/><path d=\"M11 1 H309 Q319 1 319 11 V38 H1 V11 Q1 1 11 1Z\" fill=\"#DCE5FF\"/><rect x=\"18\" y=\"12\" width=\"4\" height=\"16\" rx=\"2\" fill=\"#6366F1\"/><text x=\"32\" y=\"25\" font-family=\"Inter,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#3730A3\">DEFINITION</text><path d=\"M18 52 H302\" stroke=\"#C7D2FE\" stroke-width=\"1\"/><text x=\"18\" y=\"76\" font-family=\"Inter,Arial,sans-serif\" font-size=\"11\" fill=\"#263B55\">Definition content</text><path d=\"M18 96 H270 M18 112 H240\" stroke=\"#A5B4FC\" stroke-width=\"1\" stroke-linecap=\"round\" opacity=\"0.55\"/></svg>"
+    },
+    {
+      "id": "warning-banner",
+      "name": "Warning Banner",
+      "description": "A prominent warning banner for important notes and cautions.",
+      "defaultBackgroundColor": "#FFF4E5",
+      "defaultForegroundColor": "#92400E",
+      "defaultBorderColor": "#F5B942",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"100\" viewBox=\"0 0 320 100\"><rect x=\"1\" y=\"1\" width=\"318\" height=\"98\" rx=\"9\" fill=\"#FFF4E5\" stroke=\"#F5B942\" stroke-width=\"1.5\"/><rect x=\"1\" y=\"1\" width=\"6\" height=\"98\" rx=\"3\" fill=\"#E9A23B\"/><circle cx=\"30\" cy=\"30\" r=\"12\" fill=\"#F5B942\"/><path d=\"M30 23 V33 M30 37 V38\" stroke=\"#78350F\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><text x=\"52\" y=\"34\" font-family=\"Inter,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#92400E\">IMPORTANT NOTICE</text><text x=\"20\" y=\"62\" font-family=\"Inter,Arial,sans-serif\" font-size=\"11\" fill=\"#78350F\">Warning or caution message</text><path d=\"M20 76 H285\" stroke=\"#F5B942\" stroke-width=\"1\" opacity=\"0.45\"/></svg>"
+    },
+    {
+      "id": "proof-step",
+      "name": "Proof Step",
+      "description": "A structured mathematical proof annotation with a numbered step indicator.",
+      "defaultBackgroundColor": "#ECFDF5",
+      "defaultForegroundColor": "#14532D",
+      "defaultBorderColor": "#86CFA8",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"130\" viewBox=\"0 0 320 130\"><rect x=\"1\" y=\"1\" width=\"318\" height=\"128\" rx=\"9\" fill=\"#ECFDF5\" stroke=\"#86CFA8\" stroke-width=\"1.5\"/><circle cx=\"28\" cy=\"27\" r=\"15\" fill=\"#167A52\"/><text x=\"28\" y=\"31\" text-anchor=\"middle\" font-family=\"Inter,Arial,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#FFFFFF\">01</text><text x=\"53\" y=\"31\" font-family=\"Inter,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#14532D\">PROOF STEP</text><path d=\"M18 51 H302\" stroke=\"#A7DCC0\" stroke-width=\"1\"/><text x=\"18\" y=\"75\" font-family=\"Inter,Arial,sans-serif\" font-size=\"11\" fill=\"#14532D\">Mathematical reasoning</text><text x=\"18\" y=\"96\" font-family=\"Georgia,serif\" font-size=\"12\" font-style=\"italic\" fill=\"#166534\">∴ Required result follows.</text><path d=\"M18 110 H270\" stroke=\"#86CFA8\" stroke-width=\"1\" stroke-linecap=\"round\" opacity=\"0.55\"/></svg>"
+    },
+    {
+      "id": "code-note",
+      "name": "Code Note",
+      "description": "A developer-oriented annotation card with a dark code-style header.",
+      "defaultBackgroundColor": "#202630",
+      "defaultForegroundColor": "#DCE5F2",
+      "defaultBorderColor": "#465366",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"140\" viewBox=\"0 0 320 140\"><rect x=\"1\" y=\"1\" width=\"318\" height=\"138\" rx=\"9\" fill=\"#202630\" stroke=\"#465366\" stroke-width=\"1.5\"/><path d=\"M10 1 H310 Q319 1 319 10 V35 H1 V10 Q1 1 10 1Z\" fill=\"#303B4C\"/><circle cx=\"17\" cy=\"18\" r=\"4\" fill=\"#F87171\"/><circle cx=\"31\" cy=\"18\" r=\"4\" fill=\"#FBBF24\"/><circle cx=\"45\" cy=\"18\" r=\"4\" fill=\"#4ADE80\"/><text x=\"65\" y=\"22\" font-family=\"Inter,Arial,sans-serif\" font-size=\"11\" font-weight=\"600\" fill=\"#DCE5F2\">CODE NOTE</text><text x=\"18\" y=\"60\" font-family=\"monospace\" font-size=\"11\" fill=\"#93C5FD\">// Important concept</text><text x=\"18\" y=\"82\" font-family=\"monospace\" font-size=\"11\" fill=\"#DCE5F2\">function example() {</text><text x=\"32\" y=\"101\" font-family=\"monospace\" font-size=\"11\" fill=\"#86EFAC\">return result;</text><text x=\"18\" y=\"120\" font-family=\"monospace\" font-size=\"11\" fill=\"#DCE5F2\">}</text></svg>"
+    }
+  ]
+}
+

@@ -1,0 +1,480 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+/* ============================================================
+   LUMINAR CANVAS — DESIGN SYSTEM
+   Tailwind CSS v4 | Dark Studio / Daylight Paper
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. DESIGN TOKENS — DARK STUDIO (DEFAULT)
+   ------------------------------------------------------------ */
+
+:root {
+  color-scheme: dark;
+
+  --bg-canvas: #0f1115;
+  --bg-surface: #171a21;
+  --bg-elevated: #1e222b;
+
+  --border-subtle: #2a2f3a;
+
+  --text-primary: #e8eaf0;
+  --text-secondary: #9299a8;
+
+  --accent-primary: #8b83ff;
+
+  --accent-hover: #a49eff;
+  --accent-muted: rgba(139, 131, 255, 0.14);
+
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #fb7185;
+
+  --canvas-paper: #ffffff;
+  --canvas-grid: rgba(148, 163, 184, 0.12);
+
+  --toolbar-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.32),
+    0 2px 8px rgba(0, 0, 0, 0.18);
+
+  --panel-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.28);
+
+  --radius-sm: 5px;
+  --radius-md: 9px;
+  --radius-lg: 13px;
+  --radius-xl: 18px;
+
+  --transition-fast: 120ms ease;
+  --transition-normal: 180ms ease;
+  --transition-slow: 260ms ease;
+
+  --panel-width: 280px;
+  --toolbar-height: 44px;
+
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+/* ------------------------------------------------------------
+   2. DAYLIGHT PAPER — LIGHT THEME
+   ------------------------------------------------------------ */
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-canvas: #e9ebef;
+  --bg-surface: #f8f9fb;
+  --bg-elevated: #ffffff;
+
+  --border-subtle: #d9dde5;
+
+  --text-primary: #20232b;
+  --text-secondary: #697180;
+
+  --accent-primary: #6558d9;
+
+  --accent-hover: #5144c5;
+  --accent-muted: rgba(101, 88, 217, 0.10);
+
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #e11d48;
+
+  --canvas-paper: #ffffff;
+  --canvas-grid: rgba(71, 85, 105, 0.10);
+
+  --toolbar-shadow:
+    0 8px 24px rgba(30, 41, 59, 0.10),
+    0 2px 6px rgba(30, 41, 59, 0.06);
+
+  --panel-shadow:
+    0 12px 32px rgba(30, 41, 59, 0.10);
+}
+
+/* ------------------------------------------------------------
+   3. GLOBAL RESET & BASE STYLES
+   ------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+
+html {
+  overflow: hidden;
+  background: var(--bg-canvas);
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overflow: hidden;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+
+  font-size: 13px;
+  line-height: 1.5;
+
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  transition:
+    background-color var(--transition-normal),
+    color var(--transition-normal);
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+::selection {
+  color: white;
+  background: var(--accent-primary);
+}
+
+/* ------------------------------------------------------------
+   4. GPU ACCELERATION UTILITIES
+   ------------------------------------------------------------ */
+
+.gpu-layer {
+  transform: translateZ(0);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.gpu-composite {
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  isolation: isolate;
+}
+
+/* Floating contextual toolbar */
+
+.luminar-floating-toolbar {
+  position: absolute;
+  z-index: 100;
+
+  transform: translateZ(0);
+  will-change: transform, opacity;
+
+  box-shadow: var(--toolbar-shadow);
+
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-normal);
+}
+
+.luminar-floating-toolbar[data-visible="false"] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 6px, 0);
+}
+
+/* Layer drawer */
+
+.luminar-layer-drawer {
+  position: relative;
+  z-index: 50;
+
+  transform: translateZ(0);
+  will-change: transform, opacity;
+
+  transition:
+    transform var(--transition-slow),
+    opacity var(--transition-slow);
+}
+
+.luminar-layer-drawer[data-open="false"] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(100%, 0, 0);
+}
+
+/* Zen mode transitions */
+
+.luminar-zen-transition {
+  transform: translateZ(0);
+  will-change: transform, opacity;
+
+  transition:
+    opacity var(--transition-slow),
+    transform var(--transition-slow);
+}
+
+.luminar-zen-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, -8px, 0);
+}
+
+.luminar-zen-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ------------------------------------------------------------
+   5. SCROLLBARS — PANELS
+   ------------------------------------------------------------ */
+
+.luminar-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-subtle) transparent;
+  overscroll-behavior: contain;
+}
+
+.luminar-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.luminar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.luminar-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 20px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.luminar-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+  background-clip: padding-box;
+}
+
+/* ------------------------------------------------------------
+   6. SCROLLBARS — CODE CELLS
+   ------------------------------------------------------------ */
+
+.luminar-code-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-subtle) var(--bg-surface);
+  overscroll-behavior: contain;
+}
+
+.luminar-code-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.luminar-code-scroll::-webkit-scrollbar-track {
+  background: var(--bg-surface);
+  border-radius: 4px;
+}
+
+.luminar-code-scroll::-webkit-scrollbar-thumb {
+  background: #3b4250;
+  border-radius: 4px;
+}
+
+.luminar-code-scroll::-webkit-scrollbar-thumb:hover {
+  background: #555e70;
+}
+
+.luminar-code-scroll::-webkit-scrollbar-corner {
+  background: var(--bg-surface);
+}
+
+/* ------------------------------------------------------------
+   7. CANVAS LAYER
+   ------------------------------------------------------------ */
+
+.luminar-canvas-layer {
+  position: absolute;
+  inset: 0;
+
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+
+  overflow: hidden;
+  contain: layout paint style;
+}
+
+/* Canvas interaction surfaces */
+
+.luminar-canvas-surface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+  background: var(--bg-canvas);
+
+  touch-action: none;
+}
+
+.luminar-canvas-paper {
+  background: var(--canvas-paper);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* ------------------------------------------------------------
+   8. SURFACE UTILITIES
+   ------------------------------------------------------------ */
+
+.luminar-surface {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.luminar-elevated {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--panel-shadow);
+}
+
+.luminar-border {
+  border: 1px solid var(--border-subtle);
+}
+
+.luminar-divider {
+  height: 1px;
+  width: 100%;
+  background: var(--border-subtle);
+}
+
+/* ------------------------------------------------------------
+   9. INTERACTIVE ELEMENTS
+   ------------------------------------------------------------ */
+
+.luminar-interactive {
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.luminar-interactive:hover {
+  background-color: var(--accent-muted);
+}
+
+.luminar-active {
+  color: var(--accent-primary);
+  background: var(--accent-muted);
+}
+
+.luminar-accent {
+  color: var(--accent-primary);
+}
+
+.luminar-accent-bg {
+  background: var(--accent-primary);
+  color: white;
+}
+
+/* ------------------------------------------------------------
+   10. CODE EDITOR
+   ------------------------------------------------------------ */
+
+.luminar-code-cell {
+  position: relative;
+  overflow: hidden;
+
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.luminar-code-content {
+  font-family:
+    "JetBrains Mono",
+    "Cascadia Code",
+    Consolas,
+    monospace;
+
+  font-size: 12px;
+  line-height: 1.65;
+
+  tab-size: 4;
+  white-space: pre;
+}
+
+/* ------------------------------------------------------------
+   11. LATEX STUDIO
+   ------------------------------------------------------------ */
+
+.luminar-latex-preview {
+  overflow: auto;
+  padding: 12px;
+
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.luminar-latex-preview .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 0.8em 0;
+}
+
+/* ------------------------------------------------------------
+   12. REDUCED MOTION ACCESSIBILITY
+   ------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
